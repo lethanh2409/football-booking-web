@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react
 import { useNavigate, useParams } from 'react-router'
 import { errorMessage } from '../api/client'
 import { bookingApi, fieldApi, reviewApi } from '../api/endpoints'
-import type { Field, Review, TimeSlot } from '../api/types'
+import type { Field, Review, ReviewSummary, TimeSlot } from '../api/types'
 import { useAuth } from '../auth/useAuth'
 import { Alert, Button, Card, Stars } from '../components/ui'
 import { FIELD_TYPE_LABEL, formatDate, formatHour, formatVND, todayISO } from '../utils/format'
@@ -16,6 +16,7 @@ export function FieldDetailPage() {
 
   const [field, setField] = useState<Field | null>(null)
   const [reviews, setReviews] = useState<Review[]>([])
+  const [summary, setSummary] = useState<ReviewSummary | null>(null)
   const [date, setDate] = useState(todayISO())
   const [slots, setSlots] = useState<TimeSlot[]>([])
   const [start, setStart] = useState<string | null>(null)
@@ -27,6 +28,7 @@ export function FieldDetailPage() {
   useEffect(() => {
     fieldApi.get(id).then(setField).catch((err) => setMessage({ kind: 'error', text: errorMessage(err) }))
     reviewApi.list(id).then(setReviews).catch(() => setReviews([]))
+    reviewApi.summary(id).then(setSummary).catch(() => setSummary(null))
   }, [id])
 
   const loadSlots = useCallback(() => {
@@ -126,6 +128,12 @@ export function FieldDetailPage() {
 
         <Card>
           <h2 className="mb-4 text-lg font-semibold">Đánh giá ({reviews.length})</h2>
+          {summary?.summary && (
+            <div className="mb-4 rounded-lg border border-brand-100 bg-brand-50 p-3 text-sm">
+              <p className="mb-1 font-semibold text-brand-700">✨ AI tóm tắt {summary.reviewCount} đánh giá</p>
+              <p className="text-slate-700">{summary.summary}</p>
+            </div>
+          )}
           {user && <ReviewForm fieldId={id} onCreated={(r) => setReviews((list) => [r, ...list])} />}
           <ul className="mt-4 divide-y divide-slate-100">
             {reviews.map((r) => (

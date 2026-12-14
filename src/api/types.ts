@@ -90,3 +90,28 @@ export interface ApiError {
   message: string
   errors: Record<string, string>
 }
+
+export interface BookingProposal {
+  fieldId: number
+  fieldName: string
+  address: string
+  startTime: string
+  hours: number
+  totalPrice: number
+}
+
+export interface ChatResponse {
+  conversationId: number
+  reply: string
+  proposals: BookingProposal[]
+}
+
+export interface ChatHistory {
+  conversationId: number | null
+  messages: { role: 'USER' | 'ASSISTANT'; content: string; createdAt: string }[]
+}
+
+export interface ReviewSummary {
+  summary: string | null
+  reviewCount: number
+}

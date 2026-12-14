@@ -1,6 +1,6 @@
 import { api } from './client'
 import type {
-  AuthResponse, Booking, Field, FieldRequest, FieldType, Page, Review, Role, TimeSlot, User,
+  AuthResponse, Booking, ChatHistory, ChatResponse, Field, FieldRequest, FieldType, Page, Review, ReviewSummary, Role, TimeSlot, User,
 } from './types'
 
 export const authApi = {
@@ -38,4 +38,11 @@ export const reviewApi = {
   list: (fieldId: number) => api.get<Review[]>(`/fields/${fieldId}/reviews`).then((r) => r.data),
   create: (fieldId: number, body: { rating: number; comment: string }) =>
     api.post<Review>(`/fields/${fieldId}/reviews`, body).then((r) => r.data),
+  summary: (fieldId: number) => api.get<ReviewSummary>(`/fields/${fieldId}/reviews/summary`).then((r) => r.data),
+}
+
+export const chatApi = {
+  send: (message: string, conversationId: number | null) =>
+    api.post<ChatResponse>('/chat', { message, conversationId }).then((r) => r.data),
+  latest: () => api.get<ChatHistory>('/chat/latest').then((r) => r.data),
 }
